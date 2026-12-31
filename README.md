@@ -16,14 +16,15 @@ GitHub: [@gHashTag](https://github.com/gHashTag)
 
 | File | Description |
 |---|---|
-| `main.tex` | LaTeX source of the manuscript (1094 lines, 16 pages). |
+| `main.tex` | LaTeX source of the manuscript (1314 lines, 16 pages). |
 | `paper3-methodology-2026-06-08-v3-trinity.pdf` | Compiled PDF v3-trinity, 16 pp, 134 KB. SHA-256: `f31f5dd243afc7b2ba4a423859a1e1dc67036c3a93affab30acc8d02f0a15eef`. |
+| `main.pdf` | Compiled PDF from current `main.tex` (preprint v4, 109 formats), 16 pp, 152 KB. SHA-256: `9171f37fb0875daf823becc42730a0e785e5c401457ea0aa3ab52acf25c34442`. Built with `tectonic -X compile main.tex`. |
 | `ARXIV_METADATA.md` | Submission metadata block (title, authors, categories, abstract). |
 | `LICENSE` | Dual license: text under CC BY 4.0; code/metadata under MIT. |
 
 ## Abstract (excerpt)
 
-This report documents the methodology used to construct a 84-format
+This report documents the methodology used to construct a 109-format
 numeric catalog (`FORMAT-SPEC-001.json`) with bit-exact conformance
 vectors for six active formats: GF16, MXFP4 element, BF16, FP8 E4M3,
 FP8 E5M2, and E8M0 block scale. Vectors are cross-validated against

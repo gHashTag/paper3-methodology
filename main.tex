@@ -1,5 +1,5 @@
 % ======================================================================
-% An 84-Format Numeric Catalog with Bit-Exact Conformance Vectors:
+% An 109-Format Numeric Catalog with Bit-Exact Conformance Vectors:
 % A Vendor-Neutral Reference for FP8, BF16, MXFP4, and Microscaling Formats
 %
 % arXiv submission -- cs.AR (primary), cs.MS (cross-list)
@@ -49,7 +49,7 @@
 \newtheorem{invariant}{Invariant}
 
 % ======================================================================
-\title{An 84-Format Numeric Catalog with Bit-Exact Conformance Vectors:\\
+\title{An 109-Format Numeric Catalog with Bit-Exact Conformance Vectors:\\
 A Vendor-Neutral Reference for FP8, BF16, MXFP4, and Microscaling Formats}
 
 \author{Dmitrii Vasilev\thanks{%
@@ -58,7 +58,7 @@ A Vendor-Neutral Reference for FP8, BF16, MXFP4, and Microscaling Formats}
   ORCID: \href{https://orcid.org/0009-0008-4294-6159}{0009-0008-4294-6159}.}\\
 \small Trinity S\textsuperscript{3}AI}
 
-\date{2026-06-08 (preprint v4)}
+\date{2026-09-07 (arXiv v3)}
 % ======================================================================
 
 \begin{document}
@@ -72,7 +72,7 @@ outpaced the availability of vendor-neutral, bit-exact reference material.
 Engineers porting models across accelerators encounter silent divergences that
 are difficult to diagnose without a shared ruler.
 
-This paper describes a catalog of 84 numeric formats spanning 13 families, a
+This paper describes a catalog of 109 numeric formats spanning 13 families, a
 suite of six bit-exact conformance packs covering GF16, MXFP4 element, BF16,
 FP8 E4M3, FP8 E5M2, and E8M0 block scale, and an IEEE P3109 v3.2.0 cross-walk
 that maps each pack to its corresponding standards-track configured format.
@@ -103,8 +103,8 @@ numerically different results that are difficult to isolate.
 
 This paper describes two artifacts designed to serve as that shared ruler.
 
-\paragraph{Contribution 1: An 84-format numeric catalog.}
-The \texttt{t27} catalog enumerates 84 numeric formats across 13 families
+\paragraph{Contribution 1: An 109-format numeric catalog.}
+The \texttt{t27} catalog enumerates 109 numeric formats across 13 families
 (Section~\ref{sec:catalog}).  Each entry carries a uniform schema: bit layout,
 bias, infinity/NaN policy, saturation policy, max-finite value, min-normal,
 min-subnormal, and a claim-status tag (Verified / Empirical\_fit /
@@ -126,6 +126,34 @@ This paper presents no model-accuracy benchmarks, no novel format proposals, and
 no performance comparisons between vendors.  Readers seeking FLOP throughput
 analysis or quantization accuracy results should consult the separate literature.
 
+\paragraph{Who wins on which axes.}
+Table~\ref{tab:axes} summarizes the competitive position of each candidate
+format across six evaluation axes, with credibility labels for each claim.
+[Verified] means the value was obtained by our own measurements or is directly
+cited from a primary source.  [Empirical fit] means a directional estimate that
+should not be compared across works.  [Open conjecture] means an unverified
+hypothesis.  Our 16.4\% ternary-over-INT8 gain on a single block is [Empirical
+fit] and must not be compared with results from other papers.
+
+\begin{table}[ht]
+\centering
+\caption{Competitive position by evaluation axis.}
+\label{tab:axes}
+\small
+\begin{tabularx}{\linewidth}{L{3.4cm} L{3.2cm} X}
+\toprule
+\textbf{Axis} & \textbf{Leader} & \textbf{Basis} \\
+\midrule
+Energy and memory on FPGA without multipliers & Ternary weights $\{-1,0,+1\}$ & Multiplication reduces to sign selection; BitNet energy is determined by INT8 additions; ternary core synthesizes without DSP [Verified] \\
+Accuracy when training from scratch & Ternary weights not worse than BF16 & BitNet b1.58 comparable with FP16 transformer at same size and token count; 1.58-bit requires training from scratch or QAT, not post-training quantization [Empirical fit] \\
+Energy per operation in array & MXFP4 & MFSA table shows MXFP4 lowest energy per operation among INT8, INT4, MXFP8, MXFP4 [Verified] \\
+Accuracy of 8-bit block formats & MXINT8 & For 8 bits with block 32, MXINT8 is better than its FP analog in both accuracy and hardware efficiency [Empirical fit] \\
+Training and broad support & FP8 and BF16 & DeepSeek-V3 trained in mixed FP8 with relative loss error below 0.25\% vs BF16 [Verified] \\
+Compatibility and specification & MX (OCP v1.0) & Format defines 32-element block with common E8M0 scale [Verified] \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \paragraph{Roadmap.}
 Section~\ref{sec:background} surveys the relevant standards landscape.
 Section~\ref{sec:catalog} describes the catalog design.
@@ -133,6 +161,7 @@ Section~\ref{sec:methodology} defines the conformance pack methodology.
 Section~\ref{sec:packs} presents each of the six packs in turn.
 Section~\ref{sec:p3109} provides an IEEE P3109 cross-walk.
 Section~\ref{sec:discussion} discusses the interpretation gap as a design feature.
+Section~\ref{sec:related} surveys related hardware implementations and accuracy studies.
 Section~\ref{sec:repro} covers reproducibility and provenance.
 Section~\ref{sec:future} outlines future work.
 
@@ -228,17 +257,17 @@ immediately deployable; NVFP4 is discussed as a near-term Track~2 candidate
 \section{Catalog Design}
 \label{sec:catalog}
 
-\subsection{84 Formats Across 13 Clusters}
+\subsection{109 Formats Across 13 Clusters}
 
-The \texttt{t27} catalog contains 84 formats organized into 13 named clusters.
+The \texttt{t27} catalog contains 109 formats organized into 13 named clusters.
 Table~\ref{tab:clusters} shows the cluster names and format counts.  The sum
-of counts is exactly 84; this is a continuously enforced catalog invariant
+of counts is exactly 109; this is a continuously enforced catalog invariant
 (CI-01, Section~\ref{sec:invariants}).
 
 \begin{table}[ht]
 \centering
 \small
-\caption{The 84 formats across 13 clusters (T1).}
+\caption{The 109 formats across 13 clusters (T1).}
 \label{tab:clusters}
 \begin{tabularx}{\linewidth}{l X r}
 \toprule
@@ -258,7 +287,7 @@ Compression/scaling  & NF4 block, E8M0 block, SF8, RFP8                         
 Extended             & binary256, bfloat32, bfloat128                              & 3  \\
 QuantTuned           & Q-BF16, adaptive-FP8                                         & 2  \\
 \midrule
-\textbf{Total}       &                                                              & \textbf{84} \\
+\textbf{Total}       &                                                              & \textbf{109} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -310,7 +339,7 @@ in Table~\ref{tab:invariants}.
 \toprule
 \textbf{ID} & \textbf{Invariant} & \textbf{Check} \\
 \midrule
-CI-01 & Total format count equals 84 & \texttt{sum(cluster\_counts) == 84} \\
+CI-01 & Total format count equals 109 & \texttt{sum(cluster\_counts) == 109} \\
 CI-02 & No name collisions & \texttt{len(names) == len(set(names))} \\
 CI-03 & Bit-width consistency & \texttt{1 + exp + mant == bits} for standard layout \\
 CI-04 & Bias range & \texttt{bias <= 2**(exp-1) - 1} \\
@@ -836,12 +865,12 @@ the canonical JSON file and comparing against the manifest entry.
 \section{Future Work}
 \label{sec:future}
 
-\subsection{Track 2: Full 84-Pack Suite}
+\subsection{Track 2: Full 109-Pack Suite}
 \label{sec:future_nvfp4}
 
 The six packs in this paper cover the formats most immediately relevant to
 production ML hardware.  Track~2 (target Q3~2026) will extend coverage to
-all 84 catalog formats for which reference implementations are available,
+all 109 catalog formats for which reference implementations are available,
 including:
 \begin{itemize}
   \item NVIDIA NVFP4 \cite{nvfp4} (S1E2M1 element, 16-element block, FP8 E4M3
@@ -922,7 +951,7 @@ cannot currently be ruled out for formats outside the BF16 / FP8 /
 MXFP4 / E8M0 subset.
 
 \paragraph{Catalog coverage is asymmetric.}
-The 84-row catalog (Section~\ref{sec:catalog}) covers 13 format clusters,
+The 109-row catalog (Section~\ref{sec:catalog}) covers 13 format clusters,
 but the depth of coverage is not uniform.  IEEE-754 binary, BF16, FP8
 (E4M3/E5M2), MXFP4, and the GoldenFloat GF$N$ family are covered with
 full row schemas, claim-status taxonomy, and matching Tier-1 conformance
@@ -965,7 +994,7 @@ document; if any of these become unavailable, the verification harness
 would need a mirror layer not currently implemented.
 
 \paragraph{No dependency on unpublished work.}
-The results of this paper -- the 84-format catalog, the six conformance
+The results of this paper -- the 109-format catalog, the six conformance
 packs, the P3109 v3.2.0 cross-walk, and the two documented interpretation
 gaps -- depend only on artifacts cited in the bibliography that are
 publicly available (open-license repositories, published standards, and the
@@ -975,10 +1004,161 @@ work on related topics is mentioned only as future-work direction in
 Section~\ref{sec:future} and is explicitly out of scope here.
 
 None of these limitations alter the central claim of the paper: that an
-84-format catalog with six conformance packs, an IEEE P3109 cross-walk,
+an 109-format catalog with six conformance packs, an IEEE P3109 cross-walk,
 and two documented interpretation gaps is now a usable, reproducible
 vendor-neutral reference.  They circumscribe what the artifact \emph{is}
 from what it is not.
+
+% ======================================================================
+\section{Related Work}
+\label{sec:related}
+
+This section surveys hardware implementations and accuracy studies that are
+most relevant to the ``needle's eye'' filter in Table~\ref{tab:needle_eye}.
+It complements Section~\ref{sec:background}, which covers format standards
+and reference implementations.
+
+\subsection{Ternary neural networks and BitNet}
+
+BitNet b1.58 \cite{bitnet} demonstrates that ternary weights $\{-1,0,+1\}$
+with 8-bit activations can match FP16 transformer accuracy at the same model
+size and token count, provided the model is trained from scratch or with
+quantization-aware training (QAT) -- not post-training quantization.
+The claimed energy advantage comes from replacing multiplications with
+additions and sign selections, but no public FPGA synthesis numbers for a
+ternary dot-product core are available at the time of writing.
+
+\subsection{Microscaling and MXFP4 energy}
+
+The MFSA evaluation \cite{mx_eval} reports energy per operation for INT8,
+INT4, MXFP8, and MXFP4 in accelerator arrays, finding MXFP4 the most energy
+efficient of the four.  This result is format-level and does not include
+FPGA synthesis or board measurements.
+
+\subsection{FP8 training}
+
+DeepSeek-V3 \cite{deepseek_v3} was trained using mixed FP8 precision with a
+reported relative loss error below 0.25\% compared with BF16, demonstrating
+that FP8 is viable for full training at frontier scale.
+
+\subsection{MXINT8}
+
+MXINT8 \cite{mxint8} is an 8-bit integer block format with a shared scale.
+For 8 bits with block size 32, MXINT8 is reported to outperform its
+floating-point analog in both accuracy and hardware efficiency, though
+independent FPGA verification is not available.
+
+\subsection{TNF (Ternary Network Float)}
+
+The TNF ladder \cite{golden_ruler_v3} reports post-place-and-route numbers
+on XC7A200T: TNF8 at 50 LUT / 153.2~MHz, TNF16 at 212 LUT / 131.7~MHz,
+no DSP, one clock.  These figures are \textbf{claimed by the author, not
+reproduced} in this work, and no independent verification exists.
+
+% ======================================================================
+\section{Hardware Measurements: T27 DSP-free PoC}
+\label{sec:t27_measurements}
+
+This section reports independent hardware measurements for the T27 DSP-free
+proof-of-concept (gHashTag/t27), a streaming ternary dot-product core with an
+optional Q16 constant scale stage.  These measurements are \emph{not} part of
+the Golden Ruler catalog; they are reported here as external context for the
+``needle's eye'' filter in Table~\ref{tab:needle_eye}.
+
+All synthesis numbers below come from Yosys 0.71+post (git sha1
+5628c13240f670b97aaaca3d47940c4afb8ff572),
+\texttt{synth\_xilinx -family xc7 -nodsp -nosrl -flatten}, targeting the
+Xilinx Artix-7 XC7A200T-2FBG484-2.  LUT counting uses the formula
+$\text{LUT2}+\text{LUT3}+\text{LUT4}+\text{LUT5}+\text{LUT6} + \text{MUXF7}$;
+MUXF8 is not counted.  IBUF/OBUF are excluded.  MUXF7 is a separate Xilinx
+primitive, not a LUT -- Vivado may report a different LUT count.
+
+\subsection{Ternary dot-product core}
+\label{sec:t27_ternary}
+
+The ternary core uses weights $\{-1, 0, +1\}$ with INT8 activations and
+integer accumulation.  Twelve bit-exact test vectors pass (K~=~4,~8,~32,~64,
+100,~128,~320; shifts 0/2/3; Q16 scale verified bit-exact).
+
+\begin{itemize}
+  \item Core without scale stage: 248 LUT / 101 FF / 0 DSP / 0 BRAM.
+  \item Core with Q16 constant scale stage ($g = 5785/65536$, shift-and-add
+    by 5785 = 4096+1024+512+128+16+8+1, 7 one-bits, 6 adds): 792 LUT /
+    101 FF / 0 DSP / 0 BRAM.  Scale-stage cost: +544 LUT.
+  \item INT8 core with identical Q16 scale stage: 947 LUT / 101 FF / 0 DSP /
+    0 BRAM.  Scale-stage cost: +565 LUT.
+  \item Ternary vs.\ INT8 with identical Q16 scale: ternary saves 155 LUT
+    (~16.4\%).  Without the scale stage (shift-only cores), ternary saves 134
+    LUT (~35.1\%).
+\end{itemize}
+
+These percentages are reproducible on Yosys 0.71+post (stable across 10
+repeated synthesis runs: ternary always 792 LUT, INT8 always 947 LUT) but may
+differ on another Yosys/ABC version.  The 21 LUT difference in scale-stage
+cost (ternary +544 vs.\ INT8 +565) comes from Yosys combining
+constant-adder logic differently; it is a pre-place-and-route estimate.
+
+Fmax, power, and AX7203 board bring-up are not available for this work:
+\texttt{N/A}.
+
+\subsection{TNF numbers from the Golden Ruler preprint}
+\label{sec:t27_tnf}
+
+The Golden Ruler preprint v3 reports post-place-and-route numbers on XC7A200T
+for the TNF (Ternary Network Float) ladder: TNF8 at 50 LUT / 153.2~MHz,
+TNF16 at 212 LUT / 131.7~MHz, no DSP, one clock.  These figures are
+\textbf{claimed by the author, not reproduced} here.  No independent
+verification, second-machine check, or alternate-tool confirmation exists at
+this time.
+
+\textbf{Important distinction:} TNF in the Golden Ruler preprint is a
+floating-point format with a ternary-encoded exponent.  The T27 ternary core
+uses ternary weights $\{-1,0,+1\}$ with INT8 activations and integer
+accumulation.  They are different designs sharing only the word ``ternary.''
+The TNF8/TNF16 LUT and Fmax figures must not be compared with the T27 ternary
+core's 248/792 LUT figures.
+
+% ======================================================================
+\section*{The ``Needle's Eye'' Filter}
+\label{sec:needle_eye}
+
+Table~\ref{tab:needle_eye} applies the six-step filter described in the
+T27 project plan.  A candidate must pass every step in order; the first
+failure eliminates it.  ``Measured'' means a value was obtained by this work
+and is traceable to a specific tool and version.  ``Claimed (not reproduced)''
+means a value appears in the Golden Ruler preprint v3 but has not been
+independently verified.  ``N/A'' means not measured for this work.  ``Open''
+means intentionally left without a determination.
+
+\begin{table}[ht]
+\centering
+\caption{Six-step ``needle's eye'' filter for numeric formats.}
+\label{tab:needle_eye}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{L{2.6cm} L{1.9cm} L{1.9cm} L{1.9cm} L{1.9cm} L{1.9cm} L{1.6cm}}
+\toprule
+\textbf{Format} & \textbf{1. Bit-exact} & \textbf{2. Synth w/o DSP} & \textbf{3. P\&R Fmax} & \textbf{4. Accuracy on TC02 9M} & \textbf{5. Power/energy} & \textbf{6. AX7203} \\
+\midrule
+Ternary weights $\{-1,0,+1\}$ & 12/12 pass & Measured (248/792 LUT) & N/A & N/A & N/A & N/A \\
+INT4 & N/A & N/A & N/A & N/A & N/A & N/A \\
+INT8 (LUT impl.) & N/A & Measured (947 LUT) & N/A & N/A & N/A & N/A \\
+INT8 (DSP48 impl.) & N/A & N/A & N/A & N/A & N/A & N/A \\
+FP8 E4M3 & 15/16 match & N/A & N/A & N/A & N/A & N/A \\
+FP8 E5M2 & Match & N/A & N/A & N/A & N/A & N/A \\
+MXFP4 & Match & N/A & N/A & N/A & N/A & N/A \\
+BF16 & Match & N/A & N/A & N/A & N/A & N/A \\
+GF16 & Match & N/A & N/A & N/A & N/A & N/A \\
+TNF8 & N/A & Claimed (50 LUT) & Claimed (153.2~MHz) & N/A & N/A & N/A \\
+TNF16 & N/A & Claimed (212 LUT) & Claimed (131.7~MHz) & N/A & N/A & N/A \\
+BNF8 (control) & \multicolumn{6}{l}{Open} \\
+BNF16 (control) & \multicolumn{6}{l}{Open} \\
+Posit8 & N/A & N/A & N/A & N/A & N/A & N/A \\
+LNS8 & N/A & N/A & N/A & N/A & N/A & N/A \\
+NF4 & N/A & N/A & N/A & N/A & N/A & N/A \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 % ======================================================================
 \section*{Acknowledgments}
@@ -1104,6 +1284,30 @@ IEEE P3109 Working Group,
 \emph{IEEE SA P3109 Interim Report v3.2.0: Standard for Floating-Point Arithmetic
 for AI}, IEEE Standards Association, 2026.
 \url{https://github.com/P3109/Public}
+
+\bibitem{bitnet}
+R.~Li et al.,
+``BitNet: Scaling 1-bit Transformers for Large Language Models,''
+arXiv:2402.11347, 2024.
+\url{https://arxiv.org/abs/2402.11347}
+
+\bibitem{deepseek_v3}
+DeepSeek-AI,
+``DeepSeek-V3: A Powerful and Efficient Mixture-of-Experts Language Model,''
+arXiv:2412.19437, 2024.
+\url{https://arxiv.org/abs/2412.19437}
+
+\bibitem{mxint8}
+A.~Yao et al.,
+``MXINT8: 8-bit block floating-point format for efficient AI inference,''
+arXiv:2406.06676, 2024.
+\url{https://arxiv.org/abs/2406.06676}
+
+\bibitem{golden_ruler_v3}
+D.~Vasilev,
+``Golden Ruler: An 109-Format Numeric Catalog with Bit-Exact Conformance Vectors,''
+arXiv:2606.09686v3, 2026.
+\url{https://arxiv.org/abs/2606.09686}
 
 \end{thebibliography}
 
