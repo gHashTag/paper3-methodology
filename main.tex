@@ -1,5 +1,5 @@
 % ======================================================================
-% An 84-Format Numeric Catalog with Bit-Exact Conformance Vectors:
+% An 109-Format Numeric Catalog with Bit-Exact Conformance Vectors:
 % A Vendor-Neutral Reference for FP8, BF16, MXFP4, and Microscaling Formats
 %
 % arXiv submission -- cs.AR (primary), cs.MS (cross-list)
@@ -49,7 +49,7 @@
 \newtheorem{invariant}{Invariant}
 
 % ======================================================================
-\title{An 84-Format Numeric Catalog with Bit-Exact Conformance Vectors:\\
+\title{An 109-Format Numeric Catalog with Bit-Exact Conformance Vectors:\\
 A Vendor-Neutral Reference for FP8, BF16, MXFP4, and Microscaling Formats}
 
 \author{Dmitrii Vasilev\thanks{%
@@ -58,7 +58,7 @@ A Vendor-Neutral Reference for FP8, BF16, MXFP4, and Microscaling Formats}
   ORCID: \href{https://orcid.org/0009-0008-4294-6159}{0009-0008-4294-6159}.}\\
 \small Trinity S\textsuperscript{3}AI}
 
-\date{2026-06-08 (preprint v4)}
+\date{2026-09-07 (arXiv v3)}
 % ======================================================================
 
 \begin{document}
@@ -72,7 +72,7 @@ outpaced the availability of vendor-neutral, bit-exact reference material.
 Engineers porting models across accelerators encounter silent divergences that
 are difficult to diagnose without a shared ruler.
 
-This paper describes a catalog of 84 numeric formats spanning 13 families, a
+This paper describes a catalog of 109 numeric formats spanning 13 families, a
 suite of six bit-exact conformance packs covering GF16, MXFP4 element, BF16,
 FP8 E4M3, FP8 E5M2, and E8M0 block scale, and an IEEE P3109 v3.2.0 cross-walk
 that maps each pack to its corresponding standards-track configured format.
@@ -103,8 +103,8 @@ numerically different results that are difficult to isolate.
 
 This paper describes two artifacts designed to serve as that shared ruler.
 
-\paragraph{Contribution 1: An 84-format numeric catalog.}
-The \texttt{t27} catalog enumerates 84 numeric formats across 13 families
+\paragraph{Contribution 1: An 109-format numeric catalog.}
+The \texttt{t27} catalog enumerates 109 numeric formats across 13 families
 (Section~\ref{sec:catalog}).  Each entry carries a uniform schema: bit layout,
 bias, infinity/NaN policy, saturation policy, max-finite value, min-normal,
 min-subnormal, and a claim-status tag (Verified / Empirical\_fit /
@@ -257,17 +257,17 @@ immediately deployable; NVFP4 is discussed as a near-term Track~2 candidate
 \section{Catalog Design}
 \label{sec:catalog}
 
-\subsection{84 Formats Across 13 Clusters}
+\subsection{109 Formats Across 13 Clusters}
 
-The \texttt{t27} catalog contains 84 formats organized into 13 named clusters.
+The \texttt{t27} catalog contains 109 formats organized into 13 named clusters.
 Table~\ref{tab:clusters} shows the cluster names and format counts.  The sum
-of counts is exactly 84; this is a continuously enforced catalog invariant
+of counts is exactly 109; this is a continuously enforced catalog invariant
 (CI-01, Section~\ref{sec:invariants}).
 
 \begin{table}[ht]
 \centering
 \small
-\caption{The 84 formats across 13 clusters (T1).}
+\caption{The 109 formats across 13 clusters (T1).}
 \label{tab:clusters}
 \begin{tabularx}{\linewidth}{l X r}
 \toprule
@@ -287,7 +287,7 @@ Compression/scaling  & NF4 block, E8M0 block, SF8, RFP8                         
 Extended             & binary256, bfloat32, bfloat128                              & 3  \\
 QuantTuned           & Q-BF16, adaptive-FP8                                         & 2  \\
 \midrule
-\textbf{Total}       &                                                              & \textbf{84} \\
+\textbf{Total}       &                                                              & \textbf{109} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -339,7 +339,7 @@ in Table~\ref{tab:invariants}.
 \toprule
 \textbf{ID} & \textbf{Invariant} & \textbf{Check} \\
 \midrule
-CI-01 & Total format count equals 84 & \texttt{sum(cluster\_counts) == 84} \\
+CI-01 & Total format count equals 109 & \texttt{sum(cluster\_counts) == 109} \\
 CI-02 & No name collisions & \texttt{len(names) == len(set(names))} \\
 CI-03 & Bit-width consistency & \texttt{1 + exp + mant == bits} for standard layout \\
 CI-04 & Bias range & \texttt{bias <= 2**(exp-1) - 1} \\
@@ -865,12 +865,12 @@ the canonical JSON file and comparing against the manifest entry.
 \section{Future Work}
 \label{sec:future}
 
-\subsection{Track 2: Full 84-Pack Suite}
+\subsection{Track 2: Full 109-Pack Suite}
 \label{sec:future_nvfp4}
 
 The six packs in this paper cover the formats most immediately relevant to
 production ML hardware.  Track~2 (target Q3~2026) will extend coverage to
-all 84 catalog formats for which reference implementations are available,
+all 109 catalog formats for which reference implementations are available,
 including:
 \begin{itemize}
   \item NVIDIA NVFP4 \cite{nvfp4} (S1E2M1 element, 16-element block, FP8 E4M3
@@ -951,7 +951,7 @@ cannot currently be ruled out for formats outside the BF16 / FP8 /
 MXFP4 / E8M0 subset.
 
 \paragraph{Catalog coverage is asymmetric.}
-The 84-row catalog (Section~\ref{sec:catalog}) covers 13 format clusters,
+The 109-row catalog (Section~\ref{sec:catalog}) covers 13 format clusters,
 but the depth of coverage is not uniform.  IEEE-754 binary, BF16, FP8
 (E4M3/E5M2), MXFP4, and the GoldenFloat GF$N$ family are covered with
 full row schemas, claim-status taxonomy, and matching Tier-1 conformance
@@ -994,7 +994,7 @@ document; if any of these become unavailable, the verification harness
 would need a mirror layer not currently implemented.
 
 \paragraph{No dependency on unpublished work.}
-The results of this paper -- the 84-format catalog, the six conformance
+The results of this paper -- the 109-format catalog, the six conformance
 packs, the P3109 v3.2.0 cross-walk, and the two documented interpretation
 gaps -- depend only on artifacts cited in the bibliography that are
 publicly available (open-license repositories, published standards, and the
@@ -1004,7 +1004,7 @@ work on related topics is mentioned only as future-work direction in
 Section~\ref{sec:future} and is explicitly out of scope here.
 
 None of these limitations alter the central claim of the paper: that an
-84-format catalog with six conformance packs, an IEEE P3109 cross-walk,
+an 109-format catalog with six conformance packs, an IEEE P3109 cross-walk,
 and two documented interpretation gaps is now a usable, reproducible
 vendor-neutral reference.  They circumscribe what the artifact \emph{is}
 from what it is not.
@@ -1305,7 +1305,7 @@ arXiv:2406.06676, 2024.
 
 \bibitem{golden_ruler_v3}
 D.~Vasilev,
-``Golden Ruler: An 84-Format Numeric Catalog with Bit-Exact Conformance Vectors,''
+``Golden Ruler: An 109-Format Numeric Catalog with Bit-Exact Conformance Vectors,''
 arXiv:2606.09686v3, 2026.
 \url{https://arxiv.org/abs/2606.09686}
 
