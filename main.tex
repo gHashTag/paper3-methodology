@@ -126,6 +126,34 @@ This paper presents no model-accuracy benchmarks, no novel format proposals, and
 no performance comparisons between vendors.  Readers seeking FLOP throughput
 analysis or quantization accuracy results should consult the separate literature.
 
+\paragraph{Who wins on which axes.}
+Table~\ref{tab:axes} summarizes the competitive position of each candidate
+format across six evaluation axes, with credibility labels for each claim.
+[Verified] means the value was obtained by our own measurements or is directly
+cited from a primary source.  [Empirical fit] means a directional estimate that
+should not be compared across works.  [Open conjecture] means an unverified
+hypothesis.  Our 16.4\% ternary-over-INT8 gain on a single block is [Empirical
+fit] and must not be compared with results from other papers.
+
+\begin{table}[ht]
+\centering
+\caption{Competitive position by evaluation axis.}
+\label{tab:axes}
+\small
+\begin{tabularx}{\linewidth}{L{3.4cm} L{3.2cm} X}
+\toprule
+\textbf{Axis} & \textbf{Leader} & \textbf{Basis} \\
+\midrule
+Energy and memory on FPGA without multipliers & Ternary weights $\{-1,0,+1\}$ & Multiplication reduces to sign selection; BitNet energy is determined by INT8 additions; ternary core synthesizes without DSP [Verified] \\
+Accuracy when training from scratch & Ternary weights not worse than BF16 & BitNet b1.58 comparable with FP16 transformer at same size and token count; 1.58-bit requires training from scratch or QAT, not post-training quantization [Empirical fit] \\
+Energy per operation in array & MXFP4 & MFSA table shows MXFP4 lowest energy per operation among INT8, INT4, MXFP8, MXFP4 [Verified] \\
+Accuracy of 8-bit block formats & MXINT8 & For 8 bits with block 32, MXINT8 is better than its FP analog in both accuracy and hardware efficiency [Empirical fit] \\
+Training and broad support & FP8 and BF16 & DeepSeek-V3 trained in mixed FP8 with relative loss error below 0.25\% vs BF16 [Verified] \\
+Compatibility and specification & MX (OCP v1.0) & Format defines 32-element block with common E8M0 scale [Verified] \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \paragraph{Roadmap.}
 Section~\ref{sec:background} surveys the relevant standards landscape.
 Section~\ref{sec:catalog} describes the catalog design.
@@ -133,6 +161,7 @@ Section~\ref{sec:methodology} defines the conformance pack methodology.
 Section~\ref{sec:packs} presents each of the six packs in turn.
 Section~\ref{sec:p3109} provides an IEEE P3109 cross-walk.
 Section~\ref{sec:discussion} discusses the interpretation gap as a design feature.
+Section~\ref{sec:related} surveys related hardware implementations and accuracy studies.
 Section~\ref{sec:repro} covers reproducibility and provenance.
 Section~\ref{sec:future} outlines future work.
 
@@ -981,6 +1010,52 @@ vendor-neutral reference.  They circumscribe what the artifact \emph{is}
 from what it is not.
 
 % ======================================================================
+\section{Related Work}
+\label{sec:related}
+
+This section surveys hardware implementations and accuracy studies that are
+most relevant to the ``needle's eye'' filter in Table~\ref{tab:needle_eye}.
+It complements Section~\ref{sec:background}, which covers format standards
+and reference implementations.
+
+\subsection{Ternary neural networks and BitNet}
+
+BitNet b1.58 \cite{bitnet} demonstrates that ternary weights $\{-1,0,+1\}$
+with 8-bit activations can match FP16 transformer accuracy at the same model
+size and token count, provided the model is trained from scratch or with
+quantization-aware training (QAT) -- not post-training quantization.
+The claimed energy advantage comes from replacing multiplications with
+additions and sign selections, but no public FPGA synthesis numbers for a
+ternary dot-product core are available at the time of writing.
+
+\subsection{Microscaling and MXFP4 energy}
+
+The MFSA evaluation \cite{mx_eval} reports energy per operation for INT8,
+INT4, MXFP8, and MXFP4 in accelerator arrays, finding MXFP4 the most energy
+efficient of the four.  This result is format-level and does not include
+FPGA synthesis or board measurements.
+
+\subsection{FP8 training}
+
+DeepSeek-V3 \cite{deepseek_v3} was trained using mixed FP8 precision with a
+reported relative loss error below 0.25\% compared with BF16, demonstrating
+that FP8 is viable for full training at frontier scale.
+
+\subsection{MXINT8}
+
+MXINT8 \cite{mxint8} is an 8-bit integer block format with a shared scale.
+For 8 bits with block size 32, MXINT8 is reported to outperform its
+floating-point analog in both accuracy and hardware efficiency, though
+independent FPGA verification is not available.
+
+\subsection{TNF (Ternary Network Float)}
+
+The TNF ladder \cite{golden_ruler_v3} reports post-place-and-route numbers
+on XC7A200T: TNF8 at 50 LUT / 153.2~MHz, TNF16 at 212 LUT / 131.7~MHz,
+no DSP, one clock.  These figures are \textbf{claimed by the author, not
+reproduced} in this work, and no independent verification exists.
+
+% ======================================================================
 \section{Hardware Measurements: T27 DSP-free PoC}
 \label{sec:t27_measurements}
 
@@ -1209,6 +1284,30 @@ IEEE P3109 Working Group,
 \emph{IEEE SA P3109 Interim Report v3.2.0: Standard for Floating-Point Arithmetic
 for AI}, IEEE Standards Association, 2026.
 \url{https://github.com/P3109/Public}
+
+\bibitem{bitnet}
+R.~Li et al.,
+``BitNet: Scaling 1-bit Transformers for Large Language Models,''
+arXiv:2402.11347, 2024.
+\url{https://arxiv.org/abs/2402.11347}
+
+\bibitem{deepseek_v3}
+DeepSeek-AI,
+``DeepSeek-V3: A Powerful and Efficient Mixture-of-Experts Language Model,''
+arXiv:2412.19437, 2024.
+\url{https://arxiv.org/abs/2412.19437}
+
+\bibitem{mxint8}
+A.~Yao et al.,
+``MXINT8: 8-bit block floating-point format for efficient AI inference,''
+arXiv:2406.06676, 2024.
+\url{https://arxiv.org/abs/2406.06676}
+
+\bibitem{golden_ruler_v3}
+D.~Vasilev,
+``Golden Ruler: An 84-Format Numeric Catalog with Bit-Exact Conformance Vectors,''
+arXiv:2606.09686v3, 2026.
+\url{https://arxiv.org/abs/2606.09686}
 
 \end{thebibliography}
 

@@ -16,8 +16,9 @@ GitHub: [@gHashTag](https://github.com/gHashTag)
 
 | File | Description |
 |---|---|
-| `main.tex` | LaTeX source of the manuscript (1094 lines, 16 pages). |
+| `main.tex` | LaTeX source of the manuscript (1314 lines, 16 pages). |
 | `paper3-methodology-2026-06-08-v3-trinity.pdf` | Compiled PDF v3-trinity, 16 pp, 134 KB. SHA-256: `f31f5dd243afc7b2ba4a423859a1e1dc67036c3a93affab30acc8d02f0a15eef`. |
+| `main.pdf` | Compiled PDF from current `main.tex` (preprint v4, 84 formats), 16 pp, 152 KB. SHA-256: `28c1966128afcee7fcee1d4e96d5a718ba4e30eb2f2336846cfc7a6b830b5b78`. Built with `tectonic -X compile main.tex`. |
 | `ARXIV_METADATA.md` | Submission metadata block (title, authors, categories, abstract). |
 | `LICENSE` | Dual license: text under CC BY 4.0; code/metadata under MIT. |
 
