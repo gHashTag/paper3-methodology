@@ -981,6 +981,111 @@ vendor-neutral reference.  They circumscribe what the artifact \emph{is}
 from what it is not.
 
 % ======================================================================
+\section{Hardware Measurements: T27 DSP-free PoC}
+\label{sec:t27_measurements}
+
+This section reports independent hardware measurements for the T27 DSP-free
+proof-of-concept (gHashTag/t27), a streaming ternary dot-product core with an
+optional Q16 constant scale stage.  These measurements are \emph{not} part of
+the Golden Ruler catalog; they are reported here as external context for the
+``needle's eye'' filter in Table~\ref{tab:needle_eye}.
+
+All synthesis numbers below come from Yosys 0.71+post (git sha1
+5628c13240f670b97aaaca3d47940c4afb8ff572),
+\texttt{synth\_xilinx -family xc7 -nodsp -nosrl -flatten}, targeting the
+Xilinx Artix-7 XC7A200T-2FBG484-2.  LUT counting uses the formula
+$\text{LUT2}+\text{LUT3}+\text{LUT4}+\text{LUT5}+\text{LUT6} + \text{MUXF7}$;
+MUXF8 is not counted.  IBUF/OBUF are excluded.  MUXF7 is a separate Xilinx
+primitive, not a LUT -- Vivado may report a different LUT count.
+
+\subsection{Ternary dot-product core}
+\label{sec:t27_ternary}
+
+The ternary core uses weights $\{-1, 0, +1\}$ with INT8 activations and
+integer accumulation.  Twelve bit-exact test vectors pass (K~=~4,~8,~32,~64,
+100,~128,~320; shifts 0/2/3; Q16 scale verified bit-exact).
+
+\begin{itemize}
+  \item Core without scale stage: 248 LUT / 101 FF / 0 DSP / 0 BRAM.
+  \item Core with Q16 constant scale stage ($g = 5785/65536$, shift-and-add
+    by 5785 = 4096+1024+512+128+16+8+1, 7 one-bits, 6 adds): 792 LUT /
+    101 FF / 0 DSP / 0 BRAM.  Scale-stage cost: +544 LUT.
+  \item INT8 core with identical Q16 scale stage: 947 LUT / 101 FF / 0 DSP /
+    0 BRAM.  Scale-stage cost: +565 LUT.
+  \item Ternary vs.\ INT8 with identical Q16 scale: ternary saves 155 LUT
+    (~16.4\%).  Without the scale stage (shift-only cores), ternary saves 134
+    LUT (~35.1\%).
+\end{itemize}
+
+These percentages are reproducible on Yosys 0.71+post (stable across 10
+repeated synthesis runs: ternary always 792 LUT, INT8 always 947 LUT) but may
+differ on another Yosys/ABC version.  The 21 LUT difference in scale-stage
+cost (ternary +544 vs.\ INT8 +565) comes from Yosys combining
+constant-adder logic differently; it is a pre-place-and-route estimate.
+
+Fmax, power, and AX7203 board bring-up are not available for this work:
+\texttt{N/A}.
+
+\subsection{TNF numbers from the Golden Ruler preprint}
+\label{sec:t27_tnf}
+
+The Golden Ruler preprint v3 reports post-place-and-route numbers on XC7A200T
+for the TNF (Ternary Network Float) ladder: TNF8 at 50 LUT / 153.2~MHz,
+TNF16 at 212 LUT / 131.7~MHz, no DSP, one clock.  These figures are
+\textbf{claimed by the author, not reproduced} here.  No independent
+verification, second-machine check, or alternate-tool confirmation exists at
+this time.
+
+\textbf{Important distinction:} TNF in the Golden Ruler preprint is a
+floating-point format with a ternary-encoded exponent.  The T27 ternary core
+uses ternary weights $\{-1,0,+1\}$ with INT8 activations and integer
+accumulation.  They are different designs sharing only the word ``ternary.''
+The TNF8/TNF16 LUT and Fmax figures must not be compared with the T27 ternary
+core's 248/792 LUT figures.
+
+% ======================================================================
+\section*{The ``Needle's Eye'' Filter}
+\label{sec:needle_eye}
+
+Table~\ref{tab:needle_eye} applies the six-step filter described in the
+T27 project plan.  A candidate must pass every step in order; the first
+failure eliminates it.  ``Measured'' means a value was obtained by this work
+and is traceable to a specific tool and version.  ``Claimed (not reproduced)''
+means a value appears in the Golden Ruler preprint v3 but has not been
+independently verified.  ``N/A'' means not measured for this work.  ``Open''
+means intentionally left without a determination.
+
+\begin{table}[ht]
+\centering
+\caption{Six-step ``needle's eye'' filter for numeric formats.}
+\label{tab:needle_eye}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{L{2.6cm} L{1.9cm} L{1.9cm} L{1.9cm} L{1.9cm} L{1.9cm} L{1.6cm}}
+\toprule
+\textbf{Format} & \textbf{1. Bit-exact} & \textbf{2. Synth w/o DSP} & \textbf{3. P\&R Fmax} & \textbf{4. Accuracy on TC02 9M} & \textbf{5. Power/energy} & \textbf{6. AX7203} \\
+\midrule
+Ternary weights $\{-1,0,+1\}$ & 12/12 pass & Measured (248/792 LUT) & N/A & N/A & N/A & N/A \\
+INT4 & N/A & N/A & N/A & N/A & N/A & N/A \\
+INT8 (LUT impl.) & N/A & Measured (947 LUT) & N/A & N/A & N/A & N/A \\
+INT8 (DSP48 impl.) & N/A & N/A & N/A & N/A & N/A & N/A \\
+FP8 E4M3 & 15/16 match & N/A & N/A & N/A & N/A & N/A \\
+FP8 E5M2 & Match & N/A & N/A & N/A & N/A & N/A \\
+MXFP4 & Match & N/A & N/A & N/A & N/A & N/A \\
+BF16 & Match & N/A & N/A & N/A & N/A & N/A \\
+GF16 & Match & N/A & N/A & N/A & N/A & N/A \\
+TNF8 & N/A & Claimed (50 LUT) & Claimed (153.2~MHz) & N/A & N/A & N/A \\
+TNF16 & N/A & Claimed (212 LUT) & Claimed (131.7~MHz) & N/A & N/A & N/A \\
+BNF8 (control) & \multicolumn{6}{l}{Open} \\
+BNF16 (control) & \multicolumn{6}{l}{Open} \\
+Posit8 & N/A & N/A & N/A & N/A & N/A & N/A \\
+LNS8 & N/A & N/A & N/A & N/A & N/A & N/A \\
+NF4 & N/A & N/A & N/A & N/A & N/A & N/A \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ======================================================================
 \section*{Acknowledgments}
 
 The author thanks the maintainers of \texttt{ml\_dtypes} (Google/JAX) for
